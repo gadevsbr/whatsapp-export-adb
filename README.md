@@ -1,0 +1,82 @@
+# Exportar conversas do WhatsApp via ADB + triagem de voucher
+
+Automatiza a tela do WhatsApp no próprio celular (sem root, sem enviar
+mensagem nenhuma): abre conversa por conversa, usa **Exportar conversa**,
+salva em Arquivos/Downloads, puxa os arquivos pro PC, filtra pelo período
+**05/05/2026 a 14/12/2026** e gera um relatório das conversas em que houve
+fechamento de reserva mas nenhum voucher apareceu depois.
+
+## Antes de rodar
+
+1. Instale o **Android Platform Tools** (adb) no PC e deixe no PATH.
+   - Windows: baixe em developer.android.com/tools/releases/platform-tools,
+     extraia e rode os comandos de dentro da pasta (ou adicione ao PATH).
+2. No celular: **Configurações → Sobre o telefone → toque 7× em "Número da
+   versão"** para liberar Opções do desenvolvedor; depois
+   **Opções do desenvolvedor → Depuração USB** ligada.
+3. Conecte o cabo, desbloqueie a tela e aceite **"Permitir depuração USB"**.
+   Confira com `adb devices` (tem que aparecer `device`, não `unauthorized`).
+4. Deixe o WhatsApp em **português** (os rótulos em inglês também são
+   reconhecidos), celular carregando e tela desbloqueada durante a rodada.
+   Se alguma conversa tiver **tranca de conversa** (biometria), ela vai
+   falhar e ficar registrada como erro — destranque antes se quiser incluí-la.
+5. Python 3.10+ no PC. Nenhuma biblioteca externa.
+
+## Rodar (nessa ordem)
+
+```bash
+# 1) Só olha a tela e lista o que detectou — não exporta nada
+python exportar_whatsapp.py --diagnostico
+
+# 2) Testa o fluxo inteiro com UMA conversa
+python exportar_whatsapp.py --limite 1
+
+# 3) Rodada completa, incluindo arquivadas
+python exportar_whatsapp.py --inicio 05/05/2026 --fim 14/12/2026 --incluir-arquivadas
+```
+
+Opções úteis:
+
+- `--pacote com.whatsapp.w4b` (Business) ou `com.whatsapp` (comum);
+  sem isso, se os dois estiverem instalados ele pergunta.
+- `--midia com` exporta `.zip` com anexos (bem mais lento e pesado;
+  o padrão `sem` gera `.txt` e já basta pra triagem).
+- `--destino drive` compartilha para o Google Drive em vez de Arquivos.
+- `--somente-analisar` refaz filtro + relatório do que já foi baixado,
+  sem tocar no celular.
+- `--reiniciar` ignora o progresso salvo e reexporta tudo.
+
+Se parar no meio (cabo, bateria, erro), rode o mesmo comando de novo:
+ele retoma de onde parou usando `estado.json`. Três falhas seguidas
+param a rodada pra você olhar antes de continuar.
+
+## O que sai (pasta `exportacao-whatsapp/`)
+
+- `relatorio_candidatas.md` — **comece por aqui**: candidatas a reserva
+  fechada sem voucher (🎆 = sinal de fim de ano), dúvidas em que há um
+  anexo depois do fechamento que pode ser o voucher, negociações sem
+  fechamento claro e as que estão ok.
+- `filtradas/` — uma conversa por arquivo, só mensagens do período.
+- `todas_mensagens_periodo.csv` — tudo numa planilha.
+- `originais/` — exports completos, sem filtro (o WhatsApp não exporta
+  por período; o corte é feito localmente).
+- `estado.json` — progresso/erros por conversa.
+- `diagnosticos/` — XML + screenshot quando algo falha. **Contém nomes e
+  trechos de conversa**: revise antes de mandar pra alguém.
+
+## Limites honestos
+
+- A triagem é por palavras-chave (reserva, sinal, Pix, comprovante,
+  voucher, datas de dezembro/janeiro...). Ela aponta candidatas; a
+  confirmação é você lendo a conversa filtrada. Anexo sem a palavra
+  "voucher" cai em "dúvida", não em "sem voucher".
+- Grupo em que o admin bloqueou exportação, conversa trancada e
+  mensagens temporárias já apagadas não exportam — ficam como erro.
+- Conversas cuja última mensagem é anterior a 05/05/2026 são puladas
+  (a lista é ordenada por recência; a varredura para quando só restam
+  conversas antigas).
+- Exports antigos que já estavam em `Download` são movidos para
+  `Download/whatsapp-export-processados/` no celular, para não confundir
+  com os novos. Nada é apagado.
+- O script nunca envia, apaga, arquiva ou altera conversa: só abre,
+  exporta para Arquivos/Drive e volta.

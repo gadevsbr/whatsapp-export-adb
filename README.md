@@ -18,43 +18,47 @@ SmartScreen pode avisar: **Mais informações → Executar assim mesmo**.
 Aceitando argumentos, ele repassa pro script
 (ex.: `whatsapp-export-adb.exe --limite 5`).
 
-Pra reconstruir o exe: `python3 build_exe.py` (precisa do mingw-w64;
-baixa o Python embutível e o platform-tools oficiais e monta o pacote).
+Pra reconstruir o exe no Windows: baixe o [Zig](https://ziglang.org/download/)
+(zip pra Windows), extraia, deixe o `zig.exe` no PATH e rode no CMD
+`py build_exe.py`. Ele baixa o Python embutível e o platform-tools
+oficiais e monta o pacote.
 
 ## Antes de rodar (pelo script)
 
-1. ADB no PC:
-   - **Windows (atalho):** rode `baixar_adb.bat` na pasta do projeto. Ele
-     baixa o platform-tools oficial do Google e deixa `adb.exe` +
-     `AdbWinApi.dll` + `AdbWinUsbApi.dll` em `platform-tools/` — o script
-     acha sozinho, sem instalar nada nem mexer no PATH. (Só o `adb.exe`
-     sozinho não roda: as duas DLLs são obrigatórias.)
-   - Linux/macOS, ou se preferir: instale o **Android Platform Tools**
-     e deixe o `adb` no PATH.
+1. ADB no PC: rode `baixar_adb.bat` na pasta do projeto. Ele baixa o
+   platform-tools oficial do Google e deixa `adb.exe` + `AdbWinApi.dll` +
+   `AdbWinUsbApi.dll` em `platform-tools\` — o script acha sozinho, sem
+   instalar nada nem mexer no PATH. (Só o `adb.exe` sozinho não roda: as
+   duas DLLs são obrigatórias.)
 2. No celular: **Configurações → Sobre o telefone → toque 7× em "Número da
    versão"** para liberar Opções do desenvolvedor; depois
    **Opções do desenvolvedor → Depuração USB** ligada.
 3. Conecte o cabo, desbloqueie a tela e aceite **"Permitir depuração USB"**.
-   Confira com `adb devices` (tem que aparecer `device`, não `unauthorized`).
+   Confira no CMD com `platform-tools\adb.exe devices` (tem que aparecer
+   `device`, não `unauthorized`).
 4. Deixe o WhatsApp em **português** (os rótulos em inglês também são
    reconhecidos), celular carregando e tela desbloqueada durante a rodada.
    Se alguma conversa tiver **tranca de conversa** (biometria), ela vai
    falhar e ficar registrada como erro — destranque antes se quiser incluí-la.
-5. Python 3.10+ no PC. Nenhuma biblioteca externa.
+5. Python 3.10+ no PC (python.org, marcando "Add python.exe to PATH").
+   Sem biblioteca externa: `py -m pip install -r requirements.txt`
+   não instala nada, e é assim mesmo.
 
-## Rodar (nessa ordem)
+## Rodar no CMD (nessa ordem)
 
-No Windows, troque `python` por `py` nos comandos abaixo.
+```cmd
+cd %USERPROFILE%\Downloads\whatsapp-export-adb
+baixar_adb.bat
+platform-tools\adb.exe devices
 
-```bash
-# 1) Só olha a tela e lista o que detectou — não exporta nada
-python exportar_whatsapp.py --diagnostico
+rem 1) Só olha a tela e lista o que detectou — não exporta nada
+py exportar_whatsapp.py --diagnostico
 
-# 2) Testa o fluxo inteiro com UMA conversa
-python exportar_whatsapp.py --limite 1
+rem 2) Testa o fluxo inteiro com UMA conversa
+py exportar_whatsapp.py --limite 1
 
-# 3) Rodada completa, incluindo arquivadas
-python exportar_whatsapp.py --inicio 05/05/2026 --fim 14/12/2026 --incluir-arquivadas
+rem 3) Rodada completa, incluindo arquivadas
+py exportar_whatsapp.py --inicio 05/05/2026 --fim 14/12/2026 --incluir-arquivadas
 ```
 
 Opções úteis:

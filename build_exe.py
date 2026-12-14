@@ -7,11 +7,11 @@ Como funciona: compila exe/launcher.c com o mingw-w64 e anexa ao final do
 executável um ZIP sem compressão (STORED) com o payload. Na primeira
 execução o launcher extrai para %LOCALAPPDATA%\\whatsapp-export-adb\\app.
 
-Pré-requisitos da máquina de build (Linux ou Windows):
-  - gcc do mingw-w64 (x86_64-w64-mingw32-gcc) ou variável MINGW_CC
+Pré-requisitos no Windows:
+  - Zig no PATH (zip em ziglang.org/download) ou mingw-w64
   - internet, para baixar o Python embutível e o platform-tools oficiais
 
-Uso:  python3 build_exe.py [--saida whatsapp-export-adb.exe]
+Uso no CMD:  py build_exe.py [--saida whatsapp-export-adb.exe]
 """
 
 from __future__ import annotations
@@ -82,9 +82,9 @@ def main() -> int:
     elif zig:
         comando_cc = [zig, "cc", "-target", "x86_64-windows-gnu"]
     else:
-        print("Compilador Windows não encontrado: instale o mingw-w64 "
-              "(apt install gcc-mingw-w64-x86-64) ou o Zig (ziglang.org).",
-              file=sys.stderr)
+        print("Compilador não encontrado: baixe o Zig em "
+              "ziglang.org/download, extraia e deixe o zig.exe no PATH "
+              "(ou instale o mingw-w64).", file=sys.stderr)
         return 1
 
     CACHE.mkdir(exist_ok=True)

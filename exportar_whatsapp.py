@@ -14,10 +14,10 @@ e este script filtra localmente pelo intervalo pedido (padrão:
 sem voucher".
 
 Uso rápido:
-  python exportar_whatsapp.py --diagnostico      # só olha a tela, não exporta
-  python exportar_whatsapp.py --limite 1         # testa com 1 conversa
-  python exportar_whatsapp.py --incluir-arquivadas
-  python exportar_whatsapp.py --somente-analisar # reanalisa o que já baixou
+  py exportar_whatsapp.py --diagnostico      # só olha a tela, não exporta
+  py exportar_whatsapp.py --limite 1         # testa com 1 conversa
+  py exportar_whatsapp.py --incluir-arquivadas
+  py exportar_whatsapp.py --somente-analisar # reanalisa o que já baixou
 """
 
 from __future__ import annotations

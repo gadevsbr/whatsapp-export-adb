@@ -18,4 +18,4 @@ echo.
 echo Pronto. Conecte o celular com depuracao USB e rode:
 echo   platform-tools\adb.exe devices
 echo   py exportar_whatsapp.py --diagnostico
-pause
+if /i not "%~1"=="/nopause" pause

@@ -23,7 +23,15 @@ Pra reconstruir o exe no Windows: baixe o [Zig](https://ziglang.org/download/)
 `py build_exe.py`. Ele baixa o Python embutível e o platform-tools
 oficiais e monta o pacote.
 
-## Antes de rodar (pelo script)
+## Ou pelo script, com um clique: `instalar_e_rodar.bat`
+
+Dois cliques nele e ele baixa e instala tudo que falta — Python 3.12
+do python.org (só pro seu usuário, sem admin) se não tiver,
+`requirements.txt` via pip e o ADB oficial — confere o aparelho
+conectado e abre o menu (diagnóstico / testar 1 / rodar tudo).
+O passo a passo manual abaixo é o mesmo caminho, desmontado.
+
+## Antes de rodar (pelo script, na mão)
 
 1. ADB no PC: rode `baixar_adb.bat` na pasta do projeto. Ele baixa o
    platform-tools oficial do Google e deixa `adb.exe` + `AdbWinApi.dll` +

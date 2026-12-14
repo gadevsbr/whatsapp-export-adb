@@ -8,9 +8,14 @@ fechamento de reserva mas nenhum voucher apareceu depois.
 
 ## Antes de rodar
 
-1. Instale o **Android Platform Tools** (adb) no PC e deixe no PATH.
-   - Windows: baixe em developer.android.com/tools/releases/platform-tools,
-     extraia e rode os comandos de dentro da pasta (ou adicione ao PATH).
+1. ADB no PC:
+   - **Windows (atalho):** rode `baixar_adb.bat` na pasta do projeto. Ele
+     baixa o platform-tools oficial do Google e deixa `adb.exe` +
+     `AdbWinApi.dll` + `AdbWinUsbApi.dll` em `platform-tools/` — o script
+     acha sozinho, sem instalar nada nem mexer no PATH. (Só o `adb.exe`
+     sozinho não roda: as duas DLLs são obrigatórias.)
+   - Linux/macOS, ou se preferir: instale o **Android Platform Tools**
+     e deixe o `adb` no PATH.
 2. No celular: **Configurações → Sobre o telefone → toque 7× em "Número da
    versão"** para liberar Opções do desenvolvedor; depois
    **Opções do desenvolvedor → Depuração USB** ligada.
@@ -23,6 +28,8 @@ fechamento de reserva mas nenhum voucher apareceu depois.
 5. Python 3.10+ no PC. Nenhuma biblioteca externa.
 
 ## Rodar (nessa ordem)
+
+No Windows, troque `python` por `py` nos comandos abaixo.
 
 ```bash
 # 1) Só olha a tela e lista o que detectou — não exporta nada

@@ -28,6 +28,7 @@ import hashlib
 import json
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import time
@@ -66,6 +67,25 @@ class ErroADB(RuntimeError):
     pass
 
 
+def resolver_adb(especificado: str | None = None,
+                 pasta_script: Path | None = None) -> str:
+    """Acha o adb: --adb explícito > pasta do projeto > PATH.
+
+    No Windows o adb.exe precisa das DLLs AdbWinApi.dll e AdbWinUsbApi.dll
+    na mesma pasta; o baixar_adb.bat deixa os três em platform-tools/.
+    """
+    if especificado:
+        return especificado
+    pasta = pasta_script or Path(__file__).resolve().parent
+    for candidato in (pasta / "platform-tools" / "adb.exe",
+                      pasta / "adb.exe",
+                      pasta / "platform-tools" / "adb",
+                      pasta / "adb"):
+        if candidato.is_file():
+            return str(candidato)
+    return shutil.which("adb") or "adb"
+
+
 class ADB:
     def __init__(self, adb_path: str = "adb", serial: str | None = None):
         self.base = [adb_path]
@@ -81,8 +101,10 @@ class ADB:
             )
         except FileNotFoundError:
             raise ErroADB(
-                "adb não encontrado. Instale o Android Platform Tools e "
-                "deixe o adb no PATH (ou passe --adb caminho/do/adb)."
+                "adb não encontrado. No Windows, rode baixar_adb.bat na "
+                "pasta do projeto (baixa o adb oficial com as DLLs para "
+                "platform-tools\\). Ou instale o Android Platform Tools e "
+                "deixe o adb no PATH."
             )
         except subprocess.TimeoutExpired:
             raise ErroADB(f"adb demorou demais: {' '.join(args)}")
@@ -932,7 +954,9 @@ def main(argv=None) -> int:
                    help="não usa ADB; filtra/analisa o que já está em originais/")
     p.add_argument("--reiniciar", action="store_true",
                    help="ignora o estado anterior e reexporta tudo")
-    p.add_argument("--adb", default="adb")
+    p.add_argument("--adb", default=None,
+                   help="caminho do adb (padrão: platform-tools/ na pasta "
+                        "do projeto, senão o do PATH)")
     p.add_argument("--serial", default=None)
     args = p.parse_args(argv)
 
@@ -944,7 +968,7 @@ def main(argv=None) -> int:
         filtrar_e_analisar(args.saida, args.inicio, args.fim)
         return 0
 
-    adb = ADB(args.adb, args.serial)
+    adb = ADB(resolver_adb(args.adb), args.serial)
     estado_path = args.saida / "estado.json"
     estado = {}
     if estado_path.exists() and not args.reiniciar:

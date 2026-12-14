@@ -6,6 +6,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from exportar_whatsapp import (  # noqa: E402
     classificar, data_do_rotulo, detectar_linhas, parse_export, parse_tela,
+    resolver_adb,
 )
 
 SEM_VOUCHER = """05/05/2026 09:12 - Cliente: oi, tem vaga pro réveillon? 28/12 a 02/01, casal
@@ -102,6 +103,22 @@ class TestRotulosELista(unittest.TestCase):
         self.assertEqual(linhas[0].titulo, "Maria Silva")
         self.assertEqual(linhas[0].rotulo_data, "12/12/2026")
         self.assertTrue(linhas[1].arquivadas)
+
+
+class TestResolverAdb(unittest.TestCase):
+    def test_acha_na_pasta_do_projeto(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            pasta = Path(tmp)
+            (pasta / "platform-tools").mkdir()
+            (pasta / "platform-tools" / "adb.exe").write_bytes(b"MZ")
+            self.assertEqual(
+                resolver_adb(None, pasta),
+                str(pasta / "platform-tools" / "adb.exe"))
+
+    def test_explicito_vence(self):
+        self.assertEqual(resolver_adb("C:/x/adb.exe", Path("/tmp")),
+                         "C:/x/adb.exe")
 
 
 if __name__ == "__main__":

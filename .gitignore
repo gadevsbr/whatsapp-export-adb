@@ -1,4 +1,5 @@
 # Saída do script: contém conversas exportadas, nunca versionar
 exportacao-whatsapp/
+platform-tools/
 __pycache__/
 *.pyc

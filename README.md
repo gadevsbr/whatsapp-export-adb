@@ -6,7 +6,22 @@ salva em Arquivos/Downloads, puxa os arquivos pro PC, filtra pelo período
 **05/05/2026 a 14/12/2026** e gera um relatório das conversas em que houve
 fechamento de reserva mas nenhum voucher apareceu depois.
 
-## Antes de rodar
+## Jeito mais fácil no Windows: o .exe
+
+`whatsapp-export-adb.exe` é um arquivo só com tudo embutido (Python
+portátil + script + adb com as DLLs): não precisa instalar Python nem
+ADB. Dois cliques, ele extrai pra `%LOCALAPPDATA%\whatsapp-export-adb`
+na primeira vez e abre um menu — diagnóstico, testar 1 conversa ou rodar
+tudo (05/05/2026 a 14/12/2026, incluindo arquivadas). O relatório sai em
+`exportacao-whatsapp\` do lado do .exe. Como o exe não é assinado, o
+SmartScreen pode avisar: **Mais informações → Executar assim mesmo**.
+Aceitando argumentos, ele repassa pro script
+(ex.: `whatsapp-export-adb.exe --limite 5`).
+
+Pra reconstruir o exe: `python3 build_exe.py` (precisa do mingw-w64;
+baixa o Python embutível e o platform-tools oficiais e monta o pacote).
+
+## Antes de rodar (pelo script)
 
 1. ADB no PC:
    - **Windows (atalho):** rode `baixar_adb.bat` na pasta do projeto. Ele

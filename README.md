@@ -1,10 +1,39 @@
-# Exportar conversas do WhatsApp via ADB + triagem de voucher
+# Auditoria de reservas sem voucher no WhatsApp
+
+## Solução principal: backup criptografado (`auditar_backup.py`)
+
+Sem root e sem automatizar a tela: descriptografa o backup de ponta a
+ponta do WhatsApp, lê o banco inteiro de uma vez e gera o relatório
+das conversas de **05/05/2026 a 14/12/2026** em que houve fechamento
+de reserva mas nenhum voucher apareceu depois.
+
+1. No celular: **WhatsApp → Configurações → Conversas → Backup de
+   conversas → Backup criptografado de ponta a ponta → Ativar**,
+   escolhendo a **chave de 64 caracteres** (não a senha: a senha
+   sozinha não descriptografa o arquivo). **Guarde a chave** — sem ela
+   ninguém, nem o WhatsApp, abre o backup.
+2. Ainda em Backup de conversas, toque em **Fazer backup** e espere
+   terminar.
+3. Conecte o celular no PC pelo cabo e copie
+   `Android\media\com.whatsapp\WhatsApp\Databases\msgstore.db.crypt15`
+   para a pasta do projeto ou para Downloads.
+   (WhatsApp Business: `Android\media\com.whatsapp.w4b\WhatsApp Business\Databases`.)
+4. Dois cliques em **`instalar_e_auditar.bat`**: ele instala o Python
+   se faltar, instala o `requirements.txt`, pede a chave de 64
+   caracteres (digitada sem aparecer na tela, nunca salva) e gera
+   `auditoria-backup\relatorio_candidatas.md`.
+
+Na mão, no CMD: `py -m pip install -r requirements.txt` e depois
+`py auditar_backup.py`. O banco descriptografado é apagado ao fim,
+salvo com `--manter-db`. A chave e as conversas não saem do seu PC.
+
+## Caminho antigo: exportar conversa por conversa via ADB
 
 Automatiza a tela do WhatsApp no próprio celular (sem root, sem enviar
 mensagem nenhuma): abre conversa por conversa, usa **Exportar conversa**,
 salva em Arquivos/Downloads, puxa os arquivos pro PC, filtra pelo período
-**05/05/2026 a 14/12/2026** e gera um relatório das conversas em que houve
-fechamento de reserva mas nenhum voucher apareceu depois.
+**05/05/2026 a 14/12/2026** e gera o mesmo relatório. Frágil — qualquer
+mudança de tela quebra a rodada. Prefira a solução principal acima.
 
 ## Jeito mais fácil no Windows: o .exe
 

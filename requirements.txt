@@ -1,4 +1,3 @@
-# Sem dependências externas: o script usa só a biblioteca padrão do
-# Python 3.10+. Este arquivo existe para o fluxo padrão do Windows:
-#   py -m pip install -r requirements.txt
-# (não instala nada, e é assim mesmo.)
+# auditar_backup.py (solucao principal): descriptografa o crypt15
+wa-crypt-tools
+# exportar_whatsapp.py (automacao ADB, caminho antigo): so stdlib
